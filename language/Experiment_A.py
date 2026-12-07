@@ -69,9 +69,3 @@ with open(out_dir / "exp_a.csv", "w", newline="") as f:
     w.writerow(["chars_read", "real"] + [f"shuffle_{s}" for s in SEEDS])
     for i in range(len(real)):
         w.writerow([(i + 1) * BLOCK, real[i]] + [shuf[s][i] for s in SEEDS])
-
-with open("reports/language/exp_a.csv", "w", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["chars_read", "real"] + [f"shuffle_{s}" for s in SEEDS])
-    for i in range(len(real)):
-        w.writerow([(i + 1) * BLOCK, real[i]] + [shuf[s][i] for s in SEEDS])
