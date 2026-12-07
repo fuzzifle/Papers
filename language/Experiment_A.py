@@ -1,5 +1,12 @@
 import csv, random
 import numpy as np
+
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "Subclasses"))
+
 from store import Store
 from language import Language
 
@@ -25,13 +32,28 @@ def run(text):
     results = []
     for p in lang.transduce(text):
         letters += 1
-        # --- your step() logic here, using chunks/current; stops += 1 on a new chunk ---
+        if current is None:                    # first packet: it just becomes current
+            current = p
+        else:
+            key = (current, p)
+            vid = chunks.get(key)
+            if vid is not None:                # known pair: count it, current grows
+                sto.counts[vid] = sto.counts.get(vid, 0) + 1
+                current = vid
+            else:                              # new pair: store it, restart from p
+                name = sto.get_name(current) + sto.get_name(p)
+                vid = sto.new_structure([[pos1, current], [pos2, p]], "PAIR", name)[0]
+                chunks[key] = vid
+                sto.counts[vid] = 1
+                current = p
+                stops += 1
         if letters == BLOCK:
             results.append(letters / stops)
             letters = stops = 0
     return results
 
-text = load_text("text_files/alice.txt")
+text = load_text(HERE / "text_files" / "alice.txt")
+
 
 # sanity checks: these would have caught the seed bug
 assert sorted(shuffled(text, 0)) == sorted(text)    # same letters, different order
@@ -39,6 +61,14 @@ assert shuffled(text, 0) != shuffled(text, 1)        # different seeds really di
 
 real = run(text)
 shuf = {s: run(shuffled(text, s)) for s in SEEDS}
+
+out_dir = HERE / "results"
+out_dir.mkdir(parents=True, exist_ok=True)
+with open(out_dir / "exp_a.csv", "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["chars_read", "real"] + [f"shuffle_{s}" for s in SEEDS])
+    for i in range(len(real)):
+        w.writerow([(i + 1) * BLOCK, real[i]] + [shuf[s][i] for s in SEEDS])
 
 with open("reports/language/exp_a.csv", "w", newline="") as f:
     w = csv.writer(f)
