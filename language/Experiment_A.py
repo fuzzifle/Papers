@@ -1,5 +1,6 @@
 import csv, random
 import numpy as np
+import matplotlib.pyplot as plt
 
 import sys
 from pathlib import Path
@@ -69,3 +70,23 @@ with open(out_dir / "exp_a.csv", "w", newline="") as f:
     w.writerow(["chars_read", "real"] + [f"shuffle_{s}" for s in SEEDS])
     for i in range(len(real)):
         w.writerow([(i + 1) * BLOCK, real[i]] + [shuf[s][i] for s in SEEDS])
+
+# ---------- Figure ----------
+x = [(i + 1) * BLOCK for i in range(len(real))]
+rows = list(zip(*[shuf[s] for s in SEEDS]))         # the shuffle values for each block
+shuf_mean = [sum(r) / len(r) for r in rows]
+shuf_lo = [min(r) for r in rows]
+shuf_hi = [max(r) for r in rows]
+
+fig, ax = plt.subplots(figsize=(6, 3.5))           # inches = its size on the page
+ax.plot(x, real, color="black", lw=1.5, marker="o", ms=4, label="Real text")
+ax.plot(x, shuf_mean, color="0.45", lw=1.5, ls="--", marker="o", ms=4,
+        label=f"Shuffled (mean of {len(SEEDS)} seeds)")
+ax.fill_between(x, shuf_lo, shuf_hi, color="0.45", alpha=0.2, lw=0,
+                label="Shuffled (range across seeds)")
+ax.set_xlabel("Characters read")
+ax.set_ylabel("Characters per new chunk\n(per 2,000-character block)")
+ax.grid(alpha=0.3)
+ax.legend(frameon=False)
+fig.tight_layout()
+fig.savefig(out_dir / "exp_a.pdf")                 # vector, for the paper
