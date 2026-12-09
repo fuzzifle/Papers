@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "Subclasses"))
+sys.path.insert(0, str(HERE.parent.parent / "Subclasses"))
 
 from store import Store
 from language import Language
@@ -90,3 +90,5 @@ ax.grid(alpha=0.3)
 ax.legend(frameon=False)
 fig.tight_layout()
 fig.savefig(out_dir / "exp_a.pdf")                 # vector, for the paper
+
+
